@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>FJAPAN LEARN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --blue:#1e88ff;
+  --bg:#f2f7ff;
+  --card:#ffffff;
+}
+
+body{
+  margin:0;
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);
+}
+
+header{
+  background:linear-gradient(135deg,#1e88ff,#42a5ff);
+  color:white;
+  padding:35px 20px;
+  text-align:center;
+  border-radius:0 0 30px 30px;
+}
+
+.stats{
+  display:flex;
+  justify-content:space-between;
+  font-size:14px;
+  margin-top:10px;
+}
+
+.container{
+  max-width:700px;
+  margin:auto;
+  padding:20px;
+}
+
+.card{
+  background:var(--card);
+  border-radius:22px;
+  padding:25px;
+  margin-bottom:25px;
+  box-shadow:0 10px 25px rgba(0,0,0,.12);
+}
+
+.progress{
+  height:12px;
+  background:#e5e7eb;
+  border-radius:20px;
+  overflow:hidden;
+  margin-bottom:20px;
+}
+
+.progress div{
+  height:100%;
+  width:0%;
+  background:var(--blue);
+}
+
+.option{
+  padding:14px;
+  margin-top:12px;
+  border-radius:16px;
+  background:#f5f9ff;
+  cursor:pointer;
+  border:2px solid transparent;
+}
+
+.option.active{
+  background:#e3efff;
+  border-color:var(--blue);
+}
+
+button{
+  width:100%;
+  margin-top:20px;
+  padding:14px;
+  border:none;
+  border-radius:30px;
+  background:var(--blue);
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+}
+
+#quizSection{
+  opacity:.4;
+  pointer-events:none;
+}
+
+#certificate{display:none;text-align:center}
+
+input{
+  width:100%;
+  padding:12px;
+  margin-top:15px;
+  border-radius:14px;
+  border:1px solid #ccc;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>💙 Sakura Nihongo</h1>
+<p>Belajar Bahasa Jepang Dasar</p>
+<div class="stats">
+  <span>❤️ <span id="life">3</span></span>
+  <span>⭐ XP: <span id="xp">0</span></span>
+  <span>🏆 Lv <span id="level">1</span></span>
+</div>
+</header>
+
+<div class="container">
+
+<!-- MATERI -->
+<div class="card">
+<h2>📘 Materi Bahasa Jepang</h2>
+
+<h3>🔹 Salam Dasar</h3>
+<ul>
+<li>こんにちは (Konnichiwa) = Halo</li>
+<li>おはよう (Ohayou) = Selamat pagi</li>
+<li>こんばんは (Konbanwa) = Selamat malam</li>
+<li>ありがとう (Arigatou) = Terima kasih</li>
+<li>すみません (Sumimasen) = Permisi / Maaf</li>
+</ul>
+
+<h3>🔹 Hiragana</h3>
+<p>あ=a ・ い=i ・ う=u ・ え=e ・ お=o</p>
+
+<h3>🔹 Katakana</h3>
+<p>ア=a ・ イ=i ・ ウ=u ・ エ=e ・ オ=o</p>
+
+<h3>🔹 Contoh Kalimat</h3>
+<p>こんにちは、わたしはアリです</p>
+<p>ありがとう ございます</p>
+</div>
+
+<!-- TIMER -->
+<div class="card">
+<h2>⏳ Waktu Belajar</h2>
+<h1 id="timer" style="text-align:center;color:#1e88ff">02:00</h1>
+<p id="statusTimer" style="text-align:center">
+Quiz akan terbuka setelah 2 menit
+</p>
+</div>
+
+<!-- QUIZ -->
+<div class="card" id="quizSection">
+<h2>📝 Quiz (20 Soal)</h2>
+<div class="progress"><div id="bar"></div></div>
+
+<h3 id="question"></h3>
+<div id="options"></div>
+<button onclick="next()">Lanjut</button>
+
+<h3 id="result" style="display:none;text-align:center"></h3>
+</div>
+
+<!-- SERTIFIKAT -->
+<div class="card" id="certificate">
+  <div id="certBox" style="
+    border:4px dashed #1e88ff;
+    border-radius:20px;
+    padding:30px;
+    background:#f8fbff
+  ">
+    <h1>🎓 Sertifikat Kelulusan</h1>
+    <p>Diberikan kepada</p>
+    <h2 id="certName">Nama</h2>
+    <p>Telah menyelesaikan</p>
+    <strong>Program FJAPAN LEARN</strong>
+    <p>Tahun 2025</p>
+  </div>
+
+  <input id="namaSertifikat" placeholder="Masukkan nama kamu">
+  <button onclick="downloadCert()">⬇️ Download Sertifikat</button>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<script>
+// TIMER 2 MENIT
+let time=120;
+const countdown=setInterval(()=>{
+  let m=Math.floor(time/60);
+  let s=time%60;
+  timer.innerText=(m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+  time--;
+  if(time<0){
+    clearInterval(countdown);
+    quizSection.style.opacity="1";
+    quizSection.style.pointerEvents="auto";
+    statusTimer.innerText="✅ Quiz sudah terbuka!";
+    timer.innerText="Selesai";
+  }
+},1000);
+
+// QUIZ DATA
+const quiz=[
+ {q:"Arti ありがとう?",o:["Terima kasih","Halo"],a:0},
+ {q:"Hiragana a?",o:["あ","ア"],a:0},
+ {q:"Katakana o?",o:["オ","お"],a:0},
+ {q:"こんにちは artinya?",o:["Halo","Terima kasih"],a:0},
+ {q:"すみません artinya?",o:["Permisi","Tidur"],a:0},
+ {q:"Hiragana i?",o:["い","イ"],a:0},
+ {q:"Katakana e?",o:["エ","え"],a:0},
+ {q:"おはよう?",o:["Pagi","Malam"],a:0},
+ {q:"こんばんは?",o:["Malam","Siang"],a:0},
+ {q:"はい?",o:["Ya","Tidak"],a:0},
+ {q:"いいえ?",o:["Tidak","Ya"],a:0},
+ {q:"Hiragana u?",o:["う","ウ"],a:0},
+ {q:"Katakana a?",o:["ア","あ"],a:0},
+ {q:"ありがとう termasuk?",o:["Salam","Angka"],a:0},
+ {q:"こんにちは termasuk?",o:["Salam","Hewan"],a:0},
+ {q:"Hiragana e?",o:["え","エ"],a:0},
+ {q:"Katakana i?",o:["イ","い"],a:0},
+ {q:"すみません digunakan?",o:["Minta maaf","Tidur"],a:0},
+ {q:"Bahasa Jepang?",o:["Nihongo","Koreago"],a:0},
+ {q:"Negara Jepang?",o:["Jepang","China"],a:0},
+];
+
+let i=0,score=0,selected=null;
+let life=3,xp=0,level=1;
+
+function load(){
+  question.innerText=quiz[i].q;
+  options.innerHTML="";
+  selected=null;
+
+  quiz[i].o.forEach((t,idx)=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=t;
+    d.onclick=()=>{
+      document.querySelectorAll(".option").forEach(x=>x.classList.remove("active"));
+      d.classList.add("active");
+      selected=idx;
+    };
+    options.appendChild(d);
+  });
+
+  bar.style.width=(i/quiz.length*100)+"%";
+}
+
+function next(){
+  if(selected===null) return alert("Pilih jawaban dulu!");
+
+  if(selected===quiz[i].a){
+    score++; xp+=10;
+    if(xp%50===0) level++;
+  }else{
+    life--;
+    if(life<=0){
+      alert("❤️ Nyawa habis, ulangi!");
+      location.reload();
+    }
+  }
+
+  life.innerText=life;
+  xp.innerText=xp;
+  level.innerText=level;
+
+  i++;
+  if(i<quiz.length){
+    load();
+  }else{
+    question.style.display="none";
+    options.style.display="none";
+    document.querySelector("#quizSection button").style.display="none";
+    result.style.display="block";
+    result.innerText="🎉 Selesai! Nilai: "+Math.round(score/quiz.length*100);
+    bar.style.width="100%";
+    certificate.style.display="block";
+  }
+}
+
+function downloadCert(){
+  const nama=namaSertifikat.value;
+  if(!nama) return alert("Isi nama dulu!");
+  certName.innerText=nama;
+
+  html2canvas(certBox).then(c=>{
+    const a=document.createElement("a");
+    a.download="sertifika-FJAPAN-LEARN.png";
+    a.href=c.toDataURL();
+    a.click();
+  });
+}
+
+load();
+</script>
+
+</body>
+</html>
